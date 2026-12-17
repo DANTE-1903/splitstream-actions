@@ -205,3 +205,38 @@ export function isBlocking(finding: Finding): boolean {
 export function formatFinding(finding: Finding): string {
   return `${finding.file}:${finding.line} [${finding.severity}] ${finding.rule}: ${finding.message}`;
 }
+
+/** Escapes a value for safe inclusion in a markdown table cell. */
+function escapeTableCell(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
+/**
+ * Renders findings as a short markdown table for the Action job summary
+ * (`core.summary`), so reviewers see them on the run page. Rows are capped;
+ * any overflow is reported as a count, never silently dropped.
+ */
+export function renderFindingsSummaryMarkdown(findings: Finding[], maxRows = 50): string {
+  const lines: string[] = ['## Malware scan findings', ''];
+  if (findings.length === 0) {
+    lines.push('No findings.');
+    return lines.join('\n');
+  }
+  const blocking = findings.filter(isBlocking).length;
+  lines.push(
+    `${findings.length} finding(s), ${blocking} blocking (high/critical).`,
+    '',
+    '| File | Line | Severity | Rule | Message |',
+    '| --- | ---: | --- | --- | --- |',
+  );
+  for (const finding of findings.slice(0, maxRows)) {
+    lines.push(
+      `| ${escapeTableCell(finding.file)} | ${finding.line} | ${finding.severity} | ` +
+        `${escapeTableCell(finding.rule)} | ${escapeTableCell(finding.message)} |`,
+    );
+  }
+  if (findings.length > maxRows) {
+    lines.push('', `…and ${findings.length - maxRows} more finding(s) not shown.`);
+  }
+  return lines.join('\n');
+}

@@ -8,7 +8,8 @@ One workflow run closes one cycle. Everything below happens inside
    download-and-run shell lines, reverse shells, cryptominers, obfuscated
    `eval`, remote code loading, and Unicode bidi-control characters. High and
    critical findings are errors and fail the run before anything is computed;
-   low and medium findings are warnings. `.git/`, `node_modules/`, `dist/`,
+   low and medium findings are warnings. A markdown table of findings is
+   written to the job summary so reviewers see them on the run page. `.git/`, `node_modules/`, `dist/`,
    `target/`, and test fixtures are skipped.
 1. **Registry load**. `loadRegistry()` (`src/registry.ts`) reads the file at
    `config_path` (default `.github/splitstream.yml`) and validates it against
